@@ -157,9 +157,10 @@
 }
 .login-submit-centered span {
   position: absolute;
-  right: 18px;
+  right: 16px;
   margin-left: 0;
-  font-size: 26px;
+  font-size: 36px;
+  font-weight: 700;
   line-height: 1;
 }
 .login-submit span {
