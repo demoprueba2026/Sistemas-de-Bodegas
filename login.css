@@ -152,7 +152,15 @@
   box-shadow: 0 9px 20px rgba(21, 124, 88, .2);
 }
 .login-submit-centered {
+  position: relative;
   justify-content: center;
+}
+.login-submit-centered span {
+  position: absolute;
+  right: 18px;
+  margin-left: 0;
+  font-size: 22px;
+  line-height: 1;
 }
 .login-submit span {
   margin-left: auto;
