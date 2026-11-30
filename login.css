@@ -155,17 +155,17 @@
   position: relative;
   justify-content: center;
 }
+.login-submit span {
+  margin-left: auto;
+  font-size: 16px;
+}
 .login-submit-centered span {
   position: absolute;
   right: 16px;
   margin-left: 0;
-  font-size: 36px;
+  font-size: 20px;
   font-weight: 700;
   line-height: 1;
-}
-.login-submit span {
-  margin-left: auto;
-  font-size: 16px;
 }
 .forgot-password-button {
   border: 0;
