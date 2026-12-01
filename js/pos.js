@@ -28,6 +28,118 @@
     app.render();
   };
 
+  app.openReturnModal = function (saleId) {
+    var sale = app.state.sales.find(function (item) { return item.id === saleId; });
+    if (!sale || sale.voided) {
+      app.notify("No se encontró una venta disponible para devolver.");
+      return;
+    }
+
+    var returnableItems = sale.items.filter(function (item) {
+      return item.id && item.quantity > (item.returnedQuantity || 0);
+    });
+    if (!returnableItems.length) {
+      app.notify("No hay artículos disponibles para devolver. Verifica que la migración de devoluciones esté instalada.");
+      return;
+    }
+
+    var itemRows = returnableItems.map(function (item) {
+      var remaining = item.quantity - (item.returnedQuantity || 0);
+      return '<label class="return-item"><span><strong>' + app.esc(item.name) +
+        '</strong><small>' + remaining + ' disponible(s) · ' + app.moneyPair(item.price) + ' c/u</small></span>' +
+        '<input type="number" name="' + app.esc(item.id) + '" min="0" max="' + remaining +
+        '" step="1" value="0" inputmode="numeric" aria-label="Cantidad a devolver de ' + app.esc(item.name) + '"></label>';
+    }).join("");
+
+    document.getElementById("modal-root").innerHTML =
+      '<div class="modal-backdrop"><form class="modal" id="return-sale-form" data-sale-id="' + app.esc(sale.id) +
+      '"><div class="modal-head"><h2>Devolver artículos · Ticket #' + app.esc(sale.receipt) +
+      '</h2><button class="close-button" type="button" data-action="close-modal" aria-label="Cerrar">×</button></div>' +
+      '<p class="panel-subtitle">Indica cuántas unidades devuelve el cliente. La devolución repone el inventario y ajusta los reportes; el reembolso de dinero se hace por separado.</p>' +
+      '<div class="return-items">' + itemRows + '</div><p class="login-error" id="return-error" role="alert" aria-live="polite"></p>' +
+      '<div class="modal-actions"><button class="button" type="button" data-action="close-modal">Cancelar</button>' +
+      '<button class="button primary" type="submit">Registrar devolución</button></div></form></div>';
+  };
+
+  app.processSaleReturn = async function (event) {
+    event.preventDefault();
+    var form = event.target;
+    var items = [];
+    var invalid = false;
+    Array.prototype.forEach.call(form.querySelectorAll('input[type="number"]'), function (input) {
+      var quantity = Number(input.value);
+      var maximum = Number(input.max);
+      if (!Number.isInteger(quantity) || quantity < 0 || quantity > maximum) {
+        input.setCustomValidity("Ingresa una cantidad entera entre 0 y " + maximum + ".");
+        input.reportValidity();
+        invalid = true;
+        return;
+      }
+      input.setCustomValidity("");
+      if (quantity > 0) items.push({ sale_item_id: input.name, quantity: quantity });
+    });
+    if (invalid) return;
+    if (!items.length) {
+      document.getElementById("return-error").textContent = "Selecciona al menos una unidad para devolver.";
+      return;
+    }
+
+    var submitButton = form.querySelector('button[type="submit"]');
+    submitButton.disabled = true;
+    try {
+      var result = await window.MercadoAuth.getSupabaseClient().rpc("return_sale", {
+        p_sale_id: form.dataset.saleId,
+        p_items: items
+      });
+      if (result.error) throw result.error;
+      var returned = Array.isArray(result.data) ? result.data[0] : result.data;
+      if (!returned || !returned.return_id) throw new Error("Supabase no confirmó la devolución.");
+      document.getElementById("modal-root").innerHTML = "";
+      try {
+        await app.reloadCloudData();
+        app.render();
+        app.notify("Devolución registrada por " + app.moneyPair(Number(returned.amount)) + ". Reembolsa el dinero por separado.");
+      } catch (error) {
+        console.error("La devolución se registró, pero no se pudo actualizar el estado:", error);
+        app.notify("Devolución registrada; recarga la página para actualizar inventario y reportes.");
+      }
+    } catch (error) {
+      console.error("No se pudo registrar la devolución:", error);
+      var errorElement = document.getElementById("return-error");
+      if (errorElement) errorElement.textContent = "No se pudo registrar la devolución: " + (error.message || "Error de Supabase.");
+      submitButton.disabled = false;
+    }
+  };
+
+  app.voidSale = async function (saleId) {
+    var sale = app.state.sales.find(function (item) { return item.id === saleId; });
+    if (!sale || sale.voided) {
+      app.notify("No se encontró una venta disponible para anular.");
+      return;
+    }
+    if (!window.confirm("¿Anular por completo el ticket #" + sale.receipt + "? Se repondrán al inventario las unidades que aún no se hayan devuelto y la venta dejará de contar en los reportes. El dinero no se reembolsa automáticamente.")) return;
+
+    try {
+      var result = await window.MercadoAuth.getSupabaseClient().rpc("void_sale", {
+        p_sale_id: sale.id
+      });
+      if (result.error) throw result.error;
+      var voided = Array.isArray(result.data) ? result.data[0] : result.data;
+      if (!voided || !voided.return_id) throw new Error("Supabase no confirmó la anulación.");
+      try {
+        await app.reloadCloudData();
+        app.render();
+        app.notify("Venta anulada. Se repuso el inventario; procesa el reembolso por separado.");
+      } catch (error) {
+        console.error("La venta se anuló, pero no se pudo actualizar el estado:", error);
+        app.notify("Venta anulada; recarga la página para actualizar inventario y reportes.");
+      }
+    } catch (error) {
+      console.error("No se pudo anular la venta:", error);
+      app.notify("No se pudo anular la venta: " + (error.message || "Error de Supabase."));
+    }
+  };
+
   app.updateChange = function () {
     var form = document.getElementById("checkout-form");
     if (!form) return;

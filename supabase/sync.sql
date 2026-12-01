@@ -1,4 +1,5 @@
 -- Ejecutar despues de setup.sql en Supabase SQL Editor.
+-- Luego ejecutar sales_returns.sql para habilitar anulaciones y devoluciones.
 begin;
 
 alter table public.products

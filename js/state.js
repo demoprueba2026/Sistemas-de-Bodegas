@@ -171,7 +171,7 @@
       return Promise.all([
         fetchAll(client, "products", "*", "name", true),
         fetchAll(client, "sales", "*", "created_at", false),
-        fetchAll(client, "sale_items", "sale_id,product_id,product_name,quantity,unit_price,unit_cost", "created_at", true),
+        fetchAll(client, "sale_items", "id,sale_id,product_id,product_name,quantity,returned_quantity,unit_price,unit_cost", "created_at", true),
         fetchAll(client, "inventory_movements", "*", "created_at", false)
       ]);
     }).then(function (results) {
@@ -180,9 +180,11 @@
       results[2].forEach(function (row) {
         itemsBySale[row.sale_id] = itemsBySale[row.sale_id] || [];
         itemsBySale[row.sale_id].push({
+          id: row.id,
           productId: row.product_id,
           name: row.product_name,
           quantity: Number(row.quantity),
+          returnedQuantity: Number(row.returned_quantity) || 0,
           price: Number(row.unit_price),
           cost: Number(row.unit_cost)
         });
@@ -196,6 +198,7 @@
               productId: item.productId || item.product_id || "",
               name: item.name || item.product_name || "Producto",
               quantity: Number(item.quantity) || 0,
+              returnedQuantity: Number(item.returnedQuantity || item.returned_quantity) || 0,
               price: Number(item.price || item.unit_price) || 0,
               cost: Number(item.cost || item.unit_cost) || 0
             };

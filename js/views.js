@@ -242,7 +242,7 @@
       ' <small class="button-usd" data-bs-value="' + total + '">(' + app.esc(app.moneyUsd(total)) + ')</small> →</button></form></section></div>';
   };
 
-  app.filteredSales = function (period) {
+  app.filteredSales = function (period, includeVoided) {
     var dateParts = (app.reportDate || "").split("-").map(Number);
     var base = dateParts.length === 3 && dateParts.every(Number.isInteger)
       ? new Date(dateParts[0], dateParts[1] - 1, dateParts[2])
@@ -263,21 +263,24 @@
 
     return app.state.sales.filter(function (sale) {
       var saleDate = new Date(sale.createdAt);
-      return !sale.voided && saleDate >= start && saleDate <= end;
+      return (includeVoided || !sale.voided) && saleDate >= start && saleDate <= end;
     });
   };
 
   app.renderReports = function () {
     var sales = app.filteredSales(app.reportPeriod);
+    var reportTransactions = app.filteredSales(app.reportPeriod, true);
     var revenue = app.sumSales(sales);
     var profit = sales.reduce(function (sum, sale) { return sum + sale.profit; }, 0);
     var units = {};
 
     sales.forEach(function (sale) {
       sale.items.forEach(function (item) {
+        var quantity = Math.max(0, item.quantity - (item.returnedQuantity || 0));
+        if (!quantity) return;
         if (!units[item.name]) units[item.name] = { quantity: 0, revenue: 0 };
-        units[item.name].quantity += item.quantity;
-        units[item.name].revenue += item.quantity * item.price;
+        units[item.name].quantity += quantity;
+        units[item.name].revenue += quantity * item.price;
       });
     });
 
@@ -286,14 +289,18 @@
       return '<tr><td>' + app.esc(name) + '</td><td>' + units[name].quantity +
         ' uds.</td><td class="price">' + app.moneyPair(units[name].revenue) + '</td></tr>';
     }).join("") : '<tr><td colspan="3" class="empty">Aún no hay ventas en este periodo.</td></tr>';
-    var transactionRows = sales.slice().sort(function (a, b) {
+    var transactionRows = reportTransactions.slice().sort(function (a, b) {
       return new Date(b.createdAt) - new Date(a.createdAt);
-    }).slice(0, 10).map(function (sale) {
+    }).map(function (sale) {
+      var actions = sale.voided
+        ? '<span class="muted">Anulada o devuelta por completo</span>'
+        : '<button class="button small" data-action="return-sale" data-id="' + app.esc(sale.id) + '">Devolver</button> ' +
+          '<button class="button small danger" data-action="void-sale" data-id="' + app.esc(sale.id) + '">Anular</button>';
       return '<tr><td>#' + app.esc(sale.receipt) + '</td><td>' + app.esc(app.dateLabel(sale.createdAt)) +
         '</td><td>' + app.esc(sale.method) + '</td><td>' +
-        sale.items.reduce(function (n, item) { return n + item.quantity; }, 0) +
+        sale.items.reduce(function (n, item) { return n + Math.max(0, item.quantity - (item.returnedQuantity || 0)); }, 0) +
         '</td><td class="price">' + app.moneyPair(sale.total) +
-        '</td><td class="price">' + app.moneyPair(sale.profit) + '</td></tr>';
+        '</td><td class="price">' + app.moneyPair(sale.profit) + '</td><td class="sale-actions">' + actions + '</td></tr>';
     }).join("");
 
     var dateInputValue = app.reportDate || "";
@@ -306,8 +313,8 @@
       app.statCard("Ingresos", app.moneyPair(revenue), sales.length + " ventas completadas", "↗", "blue", false) +
       app.statCard("Costo de mercancía", app.moneyPair(revenue - profit), "Costo histórico de los productos vendidos", "◈", "gold", false) +
       app.statCard("Ganancia bruta", app.moneyPair(profit), "Ingresos menos costo de mercancía", "✦", "", true) +
-      '</section><section class="lower-grid reports-detail"><div class="panel"><div class="panel-heading"><div><div class="panel-title">Detalle de ventas</div><div class="panel-subtitle">Transacciones del periodo seleccionado</div></div></div><div class="table-wrap"><table><thead><tr><th>Ticket</th><th>Fecha</th><th>Pago</th><th>Artículos</th><th>Venta</th><th>Ganancia</th></tr></thead><tbody>' +
-      (transactionRows || '<tr><td colspan="6" class="empty">No hay ventas en este periodo.</td></tr>') +
+      '</section><section class="lower-grid reports-detail"><div class="panel"><div class="panel-heading"><div><div class="panel-title">Detalle de ventas</div><div class="panel-subtitle">Transacciones del periodo seleccionado; puedes anular o devolver artículos</div></div></div><div class="table-wrap"><table><thead><tr><th>Ticket</th><th>Fecha</th><th>Pago</th><th>Artículos</th><th>Venta</th><th>Ganancia</th><th>Acciones</th></tr></thead><tbody>' +
+      (transactionRows || '<tr><td colspan="7" class="empty">No hay ventas en este periodo.</td></tr>') +
       '</tbody></table></div></div><div class="panel"><div class="panel-heading"><div><div class="panel-title">Productos más vendidos</div><div class="panel-subtitle">Ordenados por unidades vendidas</div></div></div><div class="table-wrap"><table><thead><tr><th>Producto</th><th>Unidades</th><th>Ingresos</th></tr></thead><tbody>' +
       rows + '</tbody></table></div><div class="panel-footer"><span class="muted helper-note">Los productos sin ventas en el periodo no aparecen en este ranking.</span></div></div></section>';
   };

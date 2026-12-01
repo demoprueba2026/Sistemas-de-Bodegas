@@ -193,6 +193,8 @@
       app.cashReceived = "";
       app.render();
     } else if (action === "close-modal") document.getElementById("modal-root").innerHTML = "";
+    else if (action === "return-sale") app.openReturnModal(actionButton.dataset.id);
+    else if (action === "void-sale") app.voidSale(actionButton.dataset.id);
     else if (action === "print-receipt") window.print();
     else if (action === "export-excel") app.exportExcel();
   });
@@ -253,6 +255,7 @@
 
   document.addEventListener("submit", function (event) {
     if (event.target.id === "checkout-form") app.checkout(event);
+    else if (event.target.id === "return-sale-form") app.processSaleReturn(event);
     else if (event.target.id === "product-form") app.saveProduct(event);
     else if (event.target.id === "stock-form") app.saveStock(event);
   });
