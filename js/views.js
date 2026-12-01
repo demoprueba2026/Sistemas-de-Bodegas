@@ -197,7 +197,7 @@
     var cartRows = app.cart.length ? app.cart.map(function (item) {
       var product = state.products.find(function (p) { return p.id === item.id; });
       if (!product) return "";
-      return '<div class="cart-row"><span class="product-thumb small">' + app.esc(product.emoji || "📦") +
+      return '<div class="cart-row" data-product-id="' + app.esc(product.id) + '"><span class="product-thumb small">' + app.esc(product.emoji || "📦") +
         '</span><div class="cart-info"><div class="cart-name">' + app.esc(product.name) +
         '</div><div class="cart-price">' + app.moneyPair(product.price) +
         ' c/u</div></div><div class="qty-control"><button data-action="qty" data-id="' + app.esc(product.id) +

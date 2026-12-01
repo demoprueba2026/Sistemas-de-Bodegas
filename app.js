@@ -165,8 +165,29 @@
       app.inventorySelectionIds = [];
       app.openInventorySelection();
     } else if (action === "export-selection") app.exportInventorySelection();
-    else if (action === "add-cart") app.addToCart(actionButton.dataset.id);
-    else if (action === "qty") app.changeQuantity(actionButton.dataset.id, Number(actionButton.dataset.delta));
+    else if (action === "add-cart") {
+      var previousQuantity = app.cart.reduce(function (total, item) { return total + item.quantity; }, 0);
+      app.addToCart(actionButton.dataset.id);
+      var currentQuantity = app.cart.reduce(function (total, item) { return total + item.quantity; }, 0);
+      if (currentQuantity > previousQuantity) {
+        app.notify("Producto agregado a la venta.");
+        if (window.matchMedia("(max-width: 720px)").matches) {
+          var cartRows = document.querySelectorAll(".cart-row");
+          Array.prototype.forEach.call(cartRows, function (row) {
+            if (row.dataset.productId === actionButton.dataset.id) row.classList.add("just-added");
+          });
+          var checkoutButton = document.querySelector('#checkout-form button[type="submit"]');
+          if (checkoutButton) {
+            checkoutButton.classList.add("checkout-attention");
+            checkoutButton.scrollIntoView({
+              behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+              block: "center"
+            });
+            checkoutButton.focus({ preventScroll: true });
+          }
+        }
+      }
+    } else if (action === "qty") app.changeQuantity(actionButton.dataset.id, Number(actionButton.dataset.delta));
     else if (action === "clear-cart") {
       app.cart.length = 0;
       app.cashReceived = "";
