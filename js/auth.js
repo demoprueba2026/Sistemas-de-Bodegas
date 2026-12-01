@@ -37,24 +37,6 @@
         return true;
       });
     },
-    register: function (name, businessName, email, password) {
-      if (!supabase) return Promise.reject(new Error("Supabase no está disponible."));
-      return supabase.auth.signUp({
-        email: email,
-        password: password,
-        options: {
-          data: {
-            full_name: name,
-            business_name: businessName
-          }
-        }
-      }).then(function (result) {
-        if (result.error) throw result.error;
-        var session = result.data && result.data.session;
-        if (session) window.sessionStorage.setItem(SESSION_KEY, SESSION_VALUE);
-        return { authenticated: Boolean(session) };
-      });
-    },
     logout: function () {
       window.sessionStorage.removeItem(SESSION_KEY);
       var signOut = supabase ? supabase.auth.signOut() : Promise.resolve();
