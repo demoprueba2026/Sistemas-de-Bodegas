@@ -28,7 +28,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js" defer></script>
   <script src="js/auth.js" data-guard="protected" defer></script>
 </head>
-<body>
+<body data-page="dashboard">
   <div class="app">
     <aside class="sidebar" id="sidebar">
       <button class="sidebar-toggle" id="sidebar-toggle" type="button" aria-label="Plegar barra lateral" title="Plegar barra lateral">
@@ -41,10 +41,10 @@
       <div>
         <div class="nav-label">MENÚ PRINCIPAL</div>
         <nav class="nav" aria-label="Navegación principal">
-          <button class="active" data-page="dashboard"><span class="nav-icon">⌂</span> Resumen</button>
-          <button data-page="pos"><span class="nav-icon">▣</span> Punto de venta</button>
-          <button data-page="inventory"><span class="nav-icon">▤</span> Inventario <span class="nav-count" id="nav-alert-count">0</span></button>
-          <button data-page="reports"><span class="nav-icon">▥</span> Reportes</button>
+          <a class="active" href="index.html" data-page="dashboard"><span class="nav-icon">⌂</span> Resumen</a>
+          <a href="punto-venta.html" data-page="pos"><span class="nav-icon">▣</span> Punto de venta</a>
+          <a href="inventario.html" data-page="inventory"><span class="nav-icon">▤</span> Inventario <span class="nav-count" id="nav-alert-count">0</span></a>
+          <a href="reportes.html" data-page="reports"><span class="nav-icon">▥</span> Reportes</a>
         </nav>
       </div>
       <div class="sidebar-bottom">

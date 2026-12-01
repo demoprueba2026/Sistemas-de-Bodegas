@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f3f7f3">
+  <link rel="canonical" href="https://sistemadebodegas.vercel.app/reportes.html">
+  <meta name="description" content="Consulta reportes de ventas, costos, ganancias y productos más vendidos de tu negocio.">
+  <title>Reportes — Mercado</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js" defer></script>
+  <script src="js/auth.js" data-guard="protected" defer></script>
+</head>
+<body data-page="reports">
+  <div class="app">
+    <aside class="sidebar" id="sidebar">
+      <button class="sidebar-toggle" id="sidebar-toggle" type="button" aria-label="Plegar barra lateral" title="Plegar barra lateral"><span aria-hidden="true">‹</span></button>
+      <div class="brand"><div class="brand-mark">m</div><div><span class="brand-name">mercado</span><span class="brand-sub">PANEL DE ADMINISTRACIÓN</span></div></div>
+      <div>
+        <div class="nav-label">MENÚ PRINCIPAL</div>
+        <nav class="nav" aria-label="Navegación principal">
+          <a href="index.html" data-page="dashboard"><span class="nav-icon">⌂</span> Resumen</a>
+          <a href="punto-venta.html" data-page="pos"><span class="nav-icon">▣</span> Punto de venta</a>
+          <a href="inventario.html" data-page="inventory"><span class="nav-icon">▤</span> Inventario <span class="nav-count" id="nav-alert-count">0</span></a>
+          <a class="active" href="reportes.html" data-page="reports"><span class="nav-icon">▥</span> Reportes</a>
+        </nav>
+      </div>
+      <div class="sidebar-bottom"><div class="nav-label">TIENDA</div><div class="store-card"><div class="store-avatar" id="store-avatar">M</div><div><div class="store-title" id="store-title">Mi Mercado</div><div class="store-caption">Sucursal principal</div></div></div></div>
+    </aside>
+    <main>
+      <header class="topbar">
+        <div class="topbar-leading"><button class="mobile-menu" id="mobile-menu" type="button" aria-label="Abrir menú" aria-expanded="false" aria-controls="sidebar">☰</button><nav class="breadcrumb" id="breadcrumb-nav" aria-label="Migas de pan"></nav></div>
+        <div class="top-actions">
+          <span class="today" id="today"></span>
+          <div class="exchange-rate" id="exchange-rate" role="status" aria-label="Tasa BCV vigente"><span class="exchange-rate-label">BCV</span><strong>Bs. <span id="exchange-rate-value">920,00</span> / USD</strong><small id="exchange-rate-date">Cargando tasa...</small></div>
+          <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Activar modo oscuro" aria-pressed="false" title="Activar modo oscuro">☾</button>
+          <button class="logout-button" id="logout-button" type="button" aria-label="Cerrar sesión" title="Cerrar sesión"><span aria-hidden="true">↪</span><span class="logout-label">Salir</span></button>
+          <div class="account-menu-wrap">
+            <button class="avatar" id="account-avatar" type="button" title="Mi cuenta" aria-label="Abrir menú de cuenta" aria-haspopup="menu" aria-expanded="false">AD</button>
+            <div class="account-menu" id="account-menu" role="menu" hidden>
+              <button class="account-menu-close" id="account-menu-close" type="button" aria-label="Cerrar menú">×</button>
+              <div class="account-profile"><div class="account-avatar">AD</div><div class="account-profile-text"><strong id="account-name">Administrador</strong><span id="account-email">admin@mercado.local</span></div></div>
+              <button class="account-menu-item" id="switch-account" type="button" role="menuitem"><span aria-hidden="true">↪</span><span>Cambiar cuenta</span></button>
+              <button class="account-menu-item" id="account-logout" type="button" role="menuitem"><span aria-hidden="true">⏻</span><span>Cerrar sesión</span></button>
+            </div>
+          </div>
+        </div>
+      </header>
+      <div class="content" id="content"></div>
+    </main>
+  </div>
+  <button class="sidebar-backdrop" id="sidebar-backdrop" type="button" aria-label="Cerrar menú de navegación" hidden></button>
+  <footer class="fiscal-footer"><p>Pensando en Redes C.A. | RIF: J-12345678-9</p><p>Dirección Fiscal: Av. Principal, Caracas, Venezuela</p></footer>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div id="modal-root"></div>
+  <script src="js/state.js" defer></script>
+  <script src="js/utils.js" defer></script>
+  <script src="js/views.js" defer></script>
+  <script src="js/pos.js" defer></script>
+  <script src="js/inventory.js" defer></script>
+  <script src="app.js" defer></script>
+</body>
+</html>

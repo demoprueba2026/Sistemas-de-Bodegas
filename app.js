@@ -13,16 +13,14 @@
     reports: "Reportes"
   };
 
-  app.setPage = function (page) {
-    if (!pageNames[page]) return;
-    app.page = page;
-    app.searchTerm = "";
-    document.querySelectorAll(".nav button").forEach(function (button) {
-      button.classList.toggle("active", button.dataset.page === page);
-    });
-    closeMobileSidebar();
-    app.render();
-  };
+  app.page = document.body.dataset.page;
+  if (!pageNames[app.page]) throw new Error("La página actual no tiene una vista válida.");
+  document.querySelectorAll(".nav a[data-page]").forEach(function (link) {
+    var isCurrentPage = link.dataset.page === app.page;
+    link.classList.toggle("active", isCurrentPage);
+    if (isCurrentPage) link.setAttribute("aria-current", "page");
+    else link.removeAttribute("aria-current");
+  });
 
   var mobileMenu = document.getElementById("mobile-menu");
   var sidebar = document.getElementById("sidebar");
@@ -52,7 +50,7 @@
     mobileMenu.setAttribute("aria-expanded", isOpen ? "true" : "false");
     mobileMenu.setAttribute("aria-label", isOpen ? "Cerrar menú" : "Abrir menú");
     sidebarBackdrop.hidden = !isOpen;
-    if (isOpen) sidebar.querySelector(".nav button").focus();
+    if (isOpen) sidebar.querySelector(".nav a").focus();
   }
 
   function syncSidebarForViewport() {
@@ -73,10 +71,10 @@
   window.addEventListener("resize", syncSidebarForViewport);
 
   app.render = function () {
-    var breadcrumb = '<button type="button" class="breadcrumb-link" data-go="dashboard">Tienda</button>';
+    var breadcrumb = '<a href="index.html" class="breadcrumb-link" data-page="dashboard">Tienda</a>';
     if (app.page === "inventory") {
       breadcrumb += '<span class="breadcrumb-separator" aria-hidden="true">›</span>' +
-        '<button type="button" class="breadcrumb-link" data-page="inventory">Inventario</button>' +
+        '<a href="inventario.html" class="breadcrumb-link" data-page="inventory">Inventario</a>' +
         '<span class="breadcrumb-separator" aria-hidden="true">›</span>' +
         '<span class="breadcrumb-current" aria-current="page">Productos para vender</span>';
     } else {
@@ -124,11 +122,16 @@
       return;
     }
 
-    var navButton = event.target.closest("[data-page]");
-    if (navButton) { app.setPage(navButton.dataset.page); return; }
-
-    var goButton = event.target.closest("[data-go]");
-    if (goButton) { app.setPage(goButton.dataset.go); return; }
+    var pageLink = event.target.closest("a[data-page]");
+    var opensSeparatePage = pageLink && (
+      event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey ||
+      (pageLink.target && pageLink.target !== "_self")
+    );
+    if (pageLink && !opensSeparatePage && !app.savePageState()) {
+      event.preventDefault();
+      app.notify("No se pudo conservar el estado. Revisa el almacenamiento del navegador e inténtalo de nuevo.");
+      return;
+    }
 
     var periodButton = event.target.closest("[data-period]");
     if (periodButton) {

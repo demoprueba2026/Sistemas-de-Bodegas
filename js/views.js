@@ -45,7 +45,7 @@
         app.moneyPair(sale.total) + '</td></tr>';
     }).join("") : '<tr><td colspan="5" class="empty">Todavía no hay ventas. Registra la primera desde el punto de venta.</td></tr>';
 
-    return app.pageHeading("Buenos días 👋", "Aquí tienes el resumen de tu tienda.", '<button class="button primary" data-go="pos">＋ Nueva venta</button>') +
+    return app.pageHeading("Buenos días 👋", "Aquí tienes el resumen de tu tienda.", '<a class="button primary" href="punto-venta.html" data-page="pos">＋ Nueva venta</a>') +
       '<section class="stats">' +
         app.statCard("Ventas de hoy", app.moneyPair(revenue), sales.length + " transacciones", "↗", "", true) +
         app.statCard("Ganancia bruta", app.moneyPair(profit), "Según costo registrado al vender", "◈", "gold", true) +
@@ -53,9 +53,9 @@
         app.statCard("Alertas de inventario", alerts.length, alerts.length ? "Requieren atención" : "Sin alertas pendientes", "⚑", "red", false) +
       '</section>' +
       '<section class="dashboard-grid"><div class="panel"><div class="panel-heading"><div><div class="panel-title">Ventas de la semana</div><div class="panel-subtitle">Ingresos registrados en los últimos 7 días</div></div><span class="status">Últimos 7 días</span></div><div class="chart-wrap"><div class="chart-y"><span>' + app.esc(app.money(max)) + '</span><span>' + app.esc(app.money(max / 2)) + '</span><span>' + app.esc(app.money(0)) + '</span></div><div class="chart-bars">' + bars + '</div></div><div class="chart-legend"><span><i class="legend-dot dark"></i>Hoy</span><span><i class="legend-dot"></i>Días anteriores</span></div></div>' +
-      '<div class="panel"><div class="panel-heading"><div><div class="panel-title">Productos con existencia baja</div><div class="panel-subtitle">' + alerts.length + ' productos requieren atención</div></div></div><div class="alert-list">' + alertRows + '</div><div class="panel-footer"><button class="text-link" data-go="inventory">Ver inventario →</button></div></div></section>' +
-      '<section class="lower-grid"><div class="panel"><div class="panel-heading"><div><div class="panel-title">Ventas recientes</div><div class="panel-subtitle">Últimas transacciones de la tienda</div></div><button class="text-link" data-go="reports">Ver reportes →</button></div><div class="table-wrap"><table><thead><tr><th>Ticket</th><th>Hora</th><th>Artículos</th><th>Pago</th><th>Total</th></tr></thead><tbody>' + recentRows + '</tbody></table></div></div>' +
-      '<div class="panel"><div class="panel-heading"><div><div class="panel-title">Acceso rápido</div><div class="panel-subtitle">Tareas frecuentes</div></div></div><div class="alert-list"><div class="alert-row"><span class="product-thumb">▣</span><div><div class="alert-name">Registrar una venta</div><div class="alert-category">Cobrar y emitir ticket</div></div><button class="text-link" data-go="pos">Abrir →</button></div><div class="alert-row"><span class="product-thumb">＋</span><div><div class="alert-name">Agregar producto</div><div class="alert-category">Ampliar el catálogo</div></div><button class="text-link" data-action="add-product">Agregar →</button></div></div></div></section>';
+      '<div class="panel"><div class="panel-heading"><div><div class="panel-title">Productos con existencia baja</div><div class="panel-subtitle">' + alerts.length + ' productos requieren atención</div></div></div><div class="alert-list">' + alertRows + '</div><div class="panel-footer"><a class="text-link" href="inventario.html" data-page="inventory">Ver inventario →</a></div></div></section>' +
+      '<section class="lower-grid"><div class="panel"><div class="panel-heading"><div><div class="panel-title">Ventas recientes</div><div class="panel-subtitle">Últimas transacciones de la tienda</div></div><a class="text-link" href="reportes.html" data-page="reports">Ver reportes →</a></div><div class="table-wrap"><table><thead><tr><th>Ticket</th><th>Hora</th><th>Artículos</th><th>Pago</th><th>Total</th></tr></thead><tbody>' + recentRows + '</tbody></table></div></div>' +
+      '<div class="panel"><div class="panel-heading"><div><div class="panel-title">Acceso rápido</div><div class="panel-subtitle">Tareas frecuentes</div></div></div><div class="alert-list"><div class="alert-row"><span class="product-thumb">▣</span><div><div class="alert-name">Registrar una venta</div><div class="alert-category">Cobrar y emitir ticket</div></div><a class="text-link" href="punto-venta.html" data-page="pos">Abrir →</a></div><div class="alert-row"><span class="product-thumb">＋</span><div><div class="alert-name">Agregar producto</div><div class="alert-category">Ampliar el catálogo</div></div><button class="text-link" data-action="add-product">Agregar →</button></div></div></div></section>';
   };
 
   app.renderInventory = function () {
@@ -221,7 +221,7 @@
       app.esc(app.searchTerm) + '" aria-label="Buscar o escanear producto"><div class="pos-products">' +
       (cards || (query
         ? '<div class="empty">No encontramos productos con ese nombre o código. Revisa la búsqueda.</div>'
-        : '<div class="empty">Todavía no hay productos para vender. <button class="text-link" data-page="inventory">Abrir inventario →</button></div>')) +
+        : '<div class="empty">Todavía no hay productos para vender. <a class="text-link" href="inventario.html" data-page="inventory">Abrir inventario →</a></div>')) +
       '</div></section><section class="panel cart-panel"><div class="panel-heading"><div><div class="panel-title">Venta actual</div><div class="panel-subtitle">' +
       quantity + ' artículos</div></div><button class="text-link" data-action="clear-cart">Vaciar</button></div><div class="cart-items">' +
       cartRows + '</div><div class="cart-summary"><div class="summary-line"><span>Subtotal</span><span>' +

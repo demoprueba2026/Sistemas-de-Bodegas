@@ -33,21 +33,81 @@
     }
   }
 
+  function loadPageState() {
+    try {
+      var saved = window.sessionStorage.getItem("mercado-page-state");
+      if (!saved) return null;
+      window.sessionStorage.removeItem("mercado-page-state");
+      var parsed = JSON.parse(saved);
+      if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+        throw new Error("El estado temporal de navegación no tiene el formato esperado.");
+      }
+      return parsed;
+    } catch (error) {
+      console.error("No se pudo restaurar el estado temporal de navegación:", error);
+      return null;
+    }
+  }
+
+  var pageState = loadPageState();
   app.state = loadState();
-  app.cart = [];
+  app.cart = pageState && Array.isArray(pageState.cart)
+    ? pageState.cart.filter(function (item) {
+      return item && typeof item.id === "string" && Number.isInteger(item.quantity) && item.quantity > 0;
+    })
+    : [];
   app.dataReady = false;
   app.dataError = "";
   app.ownerId = "";
   app.page = "dashboard";
   app.searchTerm = "";
-  app.reportPeriod = "Hoy";
+  app.reportPeriod = pageState && ["Hoy", "Semana", "Mes"].indexOf(pageState.reportPeriod) !== -1
+    ? pageState.reportPeriod
+    : "Hoy";
   var today = new Date();
-  app.reportDate = today.getFullYear() + "-" +
+  app.reportDate = pageState && /^\d{4}-\d{2}-\d{2}$/.test(pageState.reportDate || "")
+    ? pageState.reportDate
+    : today.getFullYear() + "-" +
     String(today.getMonth() + 1).padStart(2, "0") + "-" +
     String(today.getDate()).padStart(2, "0");
-  app.paymentMethod = "Efectivo";
-  app.cashReceived = "";
-  app.inventorySection = "sale";
+  app.paymentMethod = pageState && typeof pageState.paymentMethod === "string"
+    ? pageState.paymentMethod
+    : "Efectivo";
+  app.cashReceived = pageState && typeof pageState.cashReceived === "string"
+    ? pageState.cashReceived
+    : "";
+  app.inventorySection = pageState && typeof pageState.inventorySection === "string"
+    ? pageState.inventorySection
+    : "sale";
+  app.inventoryStatusFilter = pageState && typeof pageState.inventoryStatusFilter === "string"
+    ? pageState.inventoryStatusFilter
+    : "all";
+  app.inventoryCategoryFilter = pageState && typeof pageState.inventoryCategoryFilter === "string"
+    ? pageState.inventoryCategoryFilter
+    : "all";
+  app.inventorySelectionIds = pageState && Array.isArray(pageState.inventorySelectionIds)
+    ? pageState.inventorySelectionIds.filter(function (id) { return typeof id === "string"; })
+    : [];
+
+  app.savePageState = function () {
+    try {
+      window.sessionStorage.setItem("mercado-page-state", JSON.stringify({
+        cart: app.cart,
+        reportPeriod: app.reportPeriod,
+        reportDate: app.reportDate,
+        paymentMethod: app.paymentMethod,
+        cashReceived: app.cashReceived,
+        inventorySection: app.inventorySection,
+        inventoryStatusFilter: app.inventoryStatusFilter,
+        inventoryCategoryFilter: app.inventoryCategoryFilter,
+        inventorySelectionIds: app.inventorySelectionIds
+      }));
+      return true;
+    } catch (error) {
+      console.error("No se pudo conservar el estado al cambiar de página:", error);
+      return false;
+    }
+  };
 
   app.saveState = function () {
     try {
